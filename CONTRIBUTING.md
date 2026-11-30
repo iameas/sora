@@ -87,12 +87,12 @@ Sora should maintain its own identity, syntax, grammar, architecture, and develo
 All contributors must follow the project's Code of Conduct.
 Respectful discussion, constructive criticism, collaboration, and technical transparency are expected.
 
-8. Licensing
+## 8. Licensing
 
 By submitting a contribution, you agree that your contribution will be distributed under the Apache License, Version 2.0, unless explicitly stated otherwise.
 You retain copyright ownership of your contributions.
 
-9. Questions
+## 9. Questions
 
 For questions about contributing, open a GitHub Discussion or Issue.
 We appreciate every contribution to the Sora ecosystem.
