@@ -1,0 +1,73 @@
+# Python
+
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Python build outputs
+
+build/
+dist/
+
+# Virtual Environments
+
+.venv/
+venv/
+env/
+ENV/
+
+# Rust
+
+target/
+
+# Sora Generated Files
+
+.sora_cache/
+*.sora.tmp
+
+# Compiled Files and Binaries
+
+*.o
+*.obj
+*.so
+*.dll
+*.dylib
+*.exe
+*.class
+
+# IDEs and Editors
+
+.idea/
+*.swp
+*.swo
+*.tmp
+
+# Operating Systems
+
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+
+*.log
+logs/
+
+# Environment Variables and Secrets
+
+.env
+.env.*
+!.env.example
+
+# Backup Files
+
+*.bak
+*.orig
+*~
