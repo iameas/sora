@@ -1,0 +1,29 @@
+# Default owner for all repository files
+
+- @iameas
+
+## Language specification
+
+/docs/specification/ @iameas
+
+## Compiler implementation
+
+/src/ @iameas
+
+## Tests
+
+/tests/ @iameas
+
+## Security-related files
+
+/SECURITY.md @iameas
+/.github/workflows/ @iameas
+
+## Project governance and legal documents
+
+- /CODE_OF_CONDUCT.md @iameas
+- /CONTRIBUTING.md @iameas
+- /GOVERNANCE.md @iameas
+- /LICENSE @iameas
+- /NOTICE @iameas
+- /COPYRIGHT @iameas
