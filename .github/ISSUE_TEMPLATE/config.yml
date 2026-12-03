@@ -4,5 +4,5 @@ blank_issues_enabled: false
 
 contact_links:
   - name: Sora Community Discussions
-    url: https://github.com/iameas/sora/discussions/6
+    url: https://github.com/iameas/sora/discussions
     about: Ask questions, discuss ideas and connect with the Sora community.
