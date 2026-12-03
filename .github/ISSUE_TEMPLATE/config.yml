@@ -1,6 +1,8 @@
+# Contributors must select one of the issue templates.
+
 blank_issues_enabled: false
 
-# Customise the issue creation experience.
-# Contributors must select one of the official issue templates.
-
-contact_links: []
+contact_links:
+  - name: Sora Community Discussions
+    url: https://github.com/iameas/sora/discussions/6
+    about: Ask questions, discuss ideas and connect with the Sora community.
