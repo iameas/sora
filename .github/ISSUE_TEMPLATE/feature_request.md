@@ -1,9 +1,9 @@
 ---
-Name: Feature Request
-About: Propose a new feature or improvement for Sora.
-Title: "[FEATURE] "
-Labels: enhancement
-Assignees: ""
+name: Feature Request
+about: Propose a new feature or improvement for Sora.
+title: "[FEATURE] "
+labels: enhancement
+assignees: ""
 ---
 
 # Feature Request
