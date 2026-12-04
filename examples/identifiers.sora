@@ -22,3 +22,26 @@ Proposed identifier rule:
 - Cannot be a reserved keyword.
 - Are case-sensitive.
 */
+
+// Vaild Identifiers
+
+/*
+user
+user_name
+user2
+_total
+firstName
+*/
+
+// Invalid identifiers
+
+/*
+2user
+user name
+first-name
+*/
+
+/*
+Identifiers will support Unicode eventually, but ASCII letters and underscores are being used for the meantime. 
+When Unicode is allowed in the future, it will be supported in strings and comments.
+*/
