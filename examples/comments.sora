@@ -1,0 +1,14 @@
+// This is a single line comment
+
+show("Hello, Sora!")
+
+/*
+This is a multiline comment.
+
+It can span multiple lines.
+*/
+show("Hello!")
+
+/* 
+Nested line multiline comments are allowed in Sora.
+*/
