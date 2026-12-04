@@ -1,0 +1,18 @@
+// Several numeric representation will be supported in Sora
+
+// Examples
+
+100  // Decimal (Ordinary Interger)
+0b1010 // Binary Interger
+0o17 // Octal Interger
+0xFF // Hexadecimal Integer
+12.50 // Decimal Floating-Point
+1.5e6 //  Scientific Notation
+
+/* 
+Underscores are allowed for readability
+
+Examples are shown below:
+*/
+let population = 1_00_000
+let hexadecimal = 0xFF_FF
