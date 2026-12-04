@@ -1,0 +1,43 @@
+/* 
+These rules are used for representing values directly in source code
+*/
+
+// Intergers
+
+let age = 25
+let balance = 100000000
+let negative = -50
+
+// Floating-Point Numbers
+
+let price = 150.50
+let temperature = -12.5
+
+// String
+
+let name = "Sora"
+let message = "welcome to Sora!"
+
+// String Interpolation
+
+let name = "Sora"
+let version = 1
+
+show("Welcome to {Name}, version {version}!")
+
+// Characters
+
+let initial = 'S'
+
+// Booleans
+
+let active = true
+let completed = false
+
+// Null
+
+let result = null
+
+/* 
+Other definition on how null interacts with static typing and optional values will be precisely defined later.
+*/
