@@ -1,0 +1,18 @@
+// Whitespace and Indentation
+
+/* 
+Unlike Python, Sora used braces to define code blocks.
+*/
+
+function greet() {
+  if true {
+    show("Hello!")
+  }
+}
+
+/* 
+This is also valid
+*/
+
+function greet()
+{show("Hello!)}
