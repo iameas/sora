@@ -1,0 +1,12 @@
+// Statement seperation
+
+let age = 25
+let name = "John"
+
+show(age)
+show(name)
+
+// Semicolons can also be used, but optional
+
+let age = 25; let name = "John";
+show(age);
