@@ -11,3 +11,14 @@ let user2 = "David"
 function calculate_total() {
   show("Calculating...")
 }
+
+/*
+Proposed identifier rule:
+
+- Must begin with a letter or underscore.
+- May contain letters, numbers and underscores.
+- Cannot begin with a number.
+- Cannot contain spaces.
+- Cannot be a reserved keyword.
+- Are case-sensitive.
+*/
