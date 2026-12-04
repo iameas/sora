@@ -1,0 +1,13 @@
+// Identifiers and Naming Rules
+
+/*
+Identifiers are names assigned to variables, functions, classes, structures and other program elements.
+*/
+
+let firstName = "John"
+let account_balance = 5000
+let user2 = "David"
+
+function calculate_total() {
+  show("Calculating...")
+}
