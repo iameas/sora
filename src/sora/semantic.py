@@ -15,10 +15,9 @@ from sora.ast import (
 )
 from sora.lexer import TokenType
 from sora.symbol_table import Symbol, SymbolTable
+from sora.type_checker import TypeChecker
 from sora.visitor import ASTVisitor
 
-
-# SEMANTIC ERROR
 
 @dataclass(frozen=True)
 class SemanticError:
@@ -27,25 +26,14 @@ class SemanticError:
     column: int
 
 
-# SEMANTIC ANALYZER
-
 class SemanticAnalyzer(ASTVisitor):
-    NUMERIC_TYPES = {
-        "Int",
-        "Int8",
-        "Int16",
-        "Int32",
-        "Int64",
-        "UInt",
-        "Float32",
-        "Float64",
-    }
 
     def __init__(self) -> None:
         self.symbols = SymbolTable()
         self.errors: list[SemanticError] = []
+        self.type_checker = TypeChecker()
 
-    # ANALYZE PROGRAM
+    # PROGRAM ANALYSIS
 
     def analyze(self, program: Program) -> list[SemanticError]:
         self.errors.clear()
@@ -70,7 +58,9 @@ class SemanticAnalyzer(ASTVisitor):
     # TYPE INFERENCE
 
     def infer_type(self, expression: object) -> str | None:
+
         if isinstance(expression, Literal):
+
             if isinstance(expression.value, bool):
                 return "Bool"
 
@@ -95,13 +85,19 @@ class SemanticAnalyzer(ASTVisitor):
             return symbol.type_name
 
         if isinstance(expression, UnaryExpression):
+
             operand_type = self.infer_type(expression.operand)
 
             if operand_type is None:
                 return None
 
-            if expression.operator.type == TokenType.NOT:
-                if operand_type == "Bool":
+            operator = expression.operator.type
+
+            if operator == TokenType.NOT:
+
+                if self.type_checker.supports_logical_operations(
+                    operand_type
+                ):
                     return "Bool"
 
                 self.report_error(
@@ -110,11 +106,14 @@ class SemanticAnalyzer(ASTVisitor):
                 )
                 return None
 
-            if expression.operator.type in {
+            if operator in {
                 TokenType.MINUS,
                 TokenType.PLUS,
             }:
-                if operand_type in self.NUMERIC_TYPES:
+
+                if self.type_checker.supports_arithmetic(
+                    operand_type
+                ):
                     return operand_type
 
                 self.report_error(
@@ -124,6 +123,7 @@ class SemanticAnalyzer(ASTVisitor):
                 return None
 
         if isinstance(expression, BinaryExpression):
+
             left_type = self.infer_type(expression.left)
             right_type = self.infer_type(expression.right)
 
@@ -153,26 +153,26 @@ class SemanticAnalyzer(ASTVisitor):
                 TokenType.NOT_EQUAL,
             }
 
+            # ARITHMETIC
+
             if operator in arithmetic_operators:
-                if operator == TokenType.PLUS and (
-                    left_type == right_type == "String"
+
+                if (
+                    operator == TokenType.PLUS
+                    and left_type == "String"
+                    and right_type == "String"
                 ):
                     return "String"
 
-                if (
-                    left_type in self.NUMERIC_TYPES
-                    and right_type in self.NUMERIC_TYPES
-                ):
-                    if left_type == right_type:
-                        return left_type
+                common_type = (
+                    self.type_checker.common_numeric_type(
+                        left_type,
+                        right_type,
+                    )
+                )
 
-                    if (
-                        "Float64" in {left_type, right_type}
-                        or "Float32" in {left_type, right_type}
-                    ):
-                        return "Float64"
-
-                    return "Int"
+                if common_type is not None:
+                    return common_type
 
                 self.report_error(
                     expression,
@@ -183,29 +183,47 @@ class SemanticAnalyzer(ASTVisitor):
                 )
                 return None
 
+            # ORDERING COMPARISONS
+
             if operator in comparison_operators:
+
                 if (
                     left_type == right_type
-                    or (
-                        left_type in self.NUMERIC_TYPES
-                        and right_type in self.NUMERIC_TYPES
-                    )
+                    and self.type_checker.supports_ordering(left_type)
+                ):
+                    return "Bool"
+
+                if (
+                    self.type_checker.is_valid_type(left_type)
+                    and self.type_checker.is_valid_type(right_type)
+                    and self.type_checker.common_numeric_type(
+                        left_type,
+                        right_type,
+                    ) is not None
                 ):
                     return "Bool"
 
                 self.report_error(
                     expression,
-                    "Comparison requires compatible operand types.",
+                    "Comparison requires compatible ordered operand types.",
                 )
                 return None
 
+            # EQUALITY COMPARISONS
+
             if operator in equality_operators:
+
                 if (
                     left_type == right_type
-                    or (
-                        left_type in self.NUMERIC_TYPES
-                        and right_type in self.NUMERIC_TYPES
-                    )
+                    and self.type_checker.supports_equality(left_type)
+                ):
+                    return "Bool"
+
+                if (
+                    self.type_checker.common_numeric_type(
+                        left_type,
+                        right_type,
+                    ) is not None
                 ):
                     return "Bool"
 
@@ -215,11 +233,21 @@ class SemanticAnalyzer(ASTVisitor):
                 )
                 return None
 
+            # LOGICAL OPERATIONS
+
             if operator in {
                 TokenType.AND,
                 TokenType.OR,
             }:
-                if left_type == right_type == "Bool":
+
+                if (
+                    self.type_checker.supports_logical_operations(
+                        left_type
+                    )
+                    and self.type_checker.supports_logical_operations(
+                        right_type
+                    )
+                ):
                     return "Bool"
 
                 self.report_error(
@@ -228,13 +256,16 @@ class SemanticAnalyzer(ASTVisitor):
                 )
                 return None
 
+            # RANGE OPERATIONS
+
             if operator in {
                 TokenType.RANGE,
                 TokenType.RANGE_INCLUSIVE,
             }:
+
                 if (
-                    left_type in self.NUMERIC_TYPES
-                    and right_type in self.NUMERIC_TYPES
+                    self.type_checker.is_numeric(left_type)
+                    and self.type_checker.is_numeric(right_type)
                 ):
                     return "Range"
 
@@ -246,53 +277,67 @@ class SemanticAnalyzer(ASTVisitor):
 
         return None
 
-    # PROGRAM
+    # PROGRAM VISITOR
 
     def visit_Program(self, node: Program) -> None:
         for statement in node.statements:
             self.visit(statement)
 
-    # VARIABLE DECLARATION
+    # VARIABLE DECLARATIONS
 
     def visit_VariableDeclaration(
         self,
         node: VariableDeclaration,
     ) -> None:
+
         errors_before_initializer = len(self.errors)
 
-        # Visit the complete expression tree so that identifiers
-        # inside compound expressions are also checked.
         self.visit(node.initializer)
 
         initializer_type = self.infer_type(node.initializer)
 
-        if initializer_type is None:
+        declared_type = node.declared_type
+
+        if declared_type is not None:
+
+            if not self.type_checker.is_valid_type(declared_type):
+                self.report_error(
+                    node,
+                    f"Unknown type '{declared_type}'.",
+                )
+
+                variable_type = None
+
+            else:
+                variable_type = declared_type
+
+                if (
+                    initializer_type is not None
+                    and not self.type_checker.can_assign(
+                        declared_type,
+                        initializer_type,
+                    )
+                ):
+                    self.report_error(
+                        node,
+                        (
+                            f"Type mismatch: variable '{node.name}' "
+                            f"expects {declared_type}, "
+                            f"but received {initializer_type}."
+                        ),
+                    )
+
+        else:
+            variable_type = initializer_type
+
             if (
-                node.declared_type is None
+                initializer_type is None
                 and len(self.errors) == errors_before_initializer
             ):
                 self.report_error(
                     node,
                     f"Cannot determine the type of variable '{node.name}'.",
                 )
-
-        if node.declared_type is not None:
-            variable_type = node.declared_type
-
-            if (
-                initializer_type is not None
-                and initializer_type != variable_type
-            ):
-                self.report_error(
-                    node,
-                    (
-                        f"Type mismatch: variable '{node.name}' "
-                        f"expects {variable_type}, "
-                        f"but received {initializer_type}."
-                    ),
-                )
-        else:
-            variable_type = initializer_type
 
         symbol = Symbol(
             name=node.name,
@@ -306,9 +351,10 @@ class SemanticAnalyzer(ASTVisitor):
                 f"Variable '{node.name}' is already declared.",
             )
 
-    # IDENTIFIER
+    # IDENTIFIERS
 
     def visit_Identifier(self, node: Identifier) -> None:
+
         if self.symbols.lookup(node.name) is None:
             self.report_error(
                 node,

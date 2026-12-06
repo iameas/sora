@@ -1,6 +1,3 @@
-# Omo, this type checker really stressed the hell out of me. 
-# But it's fine sha. Thank God for AI, it helped me set some things straight.
-
 
 from __future__ import annotations
 
@@ -28,15 +25,12 @@ class TypeChecker:
         target_type: str,
         source_type: str,
     ) -> bool:
-        # Exact matches are always compatible.
         if target_type == source_type:
             return True
 
-        # Null is not implicitly assignable to other types.
         if source_type == "Null":
             return False
 
-        # No implicit numeric conversions for now.
         return False
 
     @staticmethod
@@ -44,19 +38,15 @@ class TypeChecker:
         source_type: str,
         target_type: str,
     ) -> bool:
-        # Identical types require no conversion.
         if source_type == target_type:
             return True
 
-        # Both types must be registered.
         if (
             not TypeChecker.is_valid_type(source_type)
             or not TypeChecker.is_valid_type(target_type)
         ):
             return False
 
-        # Numeric conversions are recognised as possible,
-        # but will require explicit conversion syntax.
         if (
             is_numeric_type(source_type)
             and is_numeric_type(target_type)
@@ -64,6 +54,10 @@ class TypeChecker:
             return True
 
         return False
+
+    @staticmethod
+    def is_numeric(type_name: str) -> bool:
+        return is_numeric_type(type_name)
 
     @staticmethod
     def common_numeric_type(
@@ -85,10 +79,6 @@ class TypeChecker:
         if "Float32" in {left_type, right_type}:
             return "Float64"
 
-        # Mixed integer types currently use Int as the
-        # provisional common arithmetic type.
-        
-        # Note: I'm just addding this as the basics, more are to come in later.
         return "Int"
 
     @staticmethod
