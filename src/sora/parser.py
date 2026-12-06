@@ -4,6 +4,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from sora.ast import (
+    AssignmentStatement,
     BinaryExpression,
     ExpressionStatement,
     Identifier,
@@ -144,6 +145,12 @@ class Parser:
         ):
             return self.show_statement()
 
+        if (
+            self.check(TokenType.IDENTIFIER)
+            and self.peek_next().type == TokenType.ASSIGN
+        ):
+            return self.assignment_statement()
+
         expression = self.expression()
 
         if expression is None:
@@ -152,6 +159,37 @@ class Parser:
         return ExpressionStatement(
             expression,
             location=expression.location,
+        )
+
+    def assignment_statement(self) -> AssignmentStatement | None:
+        name = self.consume(
+            TokenType.IDENTIFIER,
+            "Expected a variable name.",
+        )
+
+        if name is None:
+            return None
+
+        target = Identifier(
+            name.lexeme,
+            location=SourceLocation(name.line, name.column),
+        )
+
+        if self.consume(
+            TokenType.ASSIGN,
+            "Expected '=' after the variable name.",
+        ) is None:
+            return None
+
+        value = self.expression()
+
+        if value is None:
+            return None
+
+        return AssignmentStatement(
+            target,
+            value,
+            location=SourceLocation(name.line, name.column),
         )
 
     def show_statement(self) -> ShowStatement | None:
@@ -531,6 +569,14 @@ class Parser:
             return token_type == TokenType.EOF
 
         return self.peek().type == token_type
+
+    def peek_next(self) -> Token:
+        next_index = self.current + 1
+
+        if next_index >= len(self.tokens):
+            return self.tokens[-1]
+
+        return self.tokens[next_index]
 
     def advance(self) -> Token:
         if not self.is_at_end():

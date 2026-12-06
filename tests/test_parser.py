@@ -3,6 +3,7 @@ from sora.parser import BinaryExpression, UnaryExpression
 from sora.lexer import Lexer, TokenType
 from sora.lexer import Lexer
 from sora.parser import (
+    AssignmentStatement,
     ExpressionStatement,
     Identifier,
     Literal,
@@ -283,3 +284,54 @@ def test_multiline_source_location():
     assert second_declaration.location is not None
     assert second_declaration.location.line == 2
     assert second_declaration.location.column == 5
+
+
+
+def test_variable_reassignment_with_integer_literal():
+    parser, program = parse_source(
+        "let age = 25\n"
+        "age = 30"
+    )
+
+    assert not parser.errors
+    assert len(program.statements) == 2
+
+    assignment = program.statements[1]
+
+    assert isinstance(assignment, AssignmentStatement)
+    assert isinstance(assignment.target, Identifier)
+    assert assignment.target.name == "age"
+    assert isinstance(assignment.value, Literal)
+    assert assignment.value.value == 30
+    assert isinstance(assignment.value.value, int)
+
+
+def test_variable_reassignment_with_string_literal():
+    parser, program = parse_source(
+        'let age = "25"\n'
+        'age = "30"'
+    )
+
+    assert not parser.errors
+    assert len(program.statements) == 2
+
+    assignment = program.statements[1]
+
+    assert isinstance(assignment, AssignmentStatement)
+    assert assignment.target.name == "age"
+    assert isinstance(assignment.value, Literal)
+    assert assignment.value.value == "30"
+    assert isinstance(assignment.value.value, str)
+
+
+def test_assignment_statement_source_location():
+    parser, program = parse_source(
+        "let age = 25\n"
+        "age = 30"
+    )
+
+    assignment = program.statements[1]
+
+    assert assignment.location is not None
+    assert assignment.location.line == 2
+    assert assignment.location.column == 1

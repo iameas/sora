@@ -4,6 +4,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from sora.ast import (
+    AssignmentStatement,
     BinaryExpression,
     ExpressionStatement,
     Identifier,
@@ -349,6 +350,59 @@ class SemanticAnalyzer(ASTVisitor):
             self.report_error(
                 node,
                 f"Variable '{node.name}' is already declared.",
+            )
+
+    # VARIABLE REASSIGNMENT
+
+    def visit_AssignmentStatement(
+        self,
+        node: AssignmentStatement,
+    ) -> None:
+        # Resolve the existing variable without visiting the target first;
+        # this prevents duplicate undefined-variable diagnostics.
+        symbol = self.symbols.lookup(node.target.name)
+
+        if symbol is None:
+            self.report_error(
+                node.target,
+                f"Undefined variable '{node.target.name}'.",
+            )
+            self.visit(node.value)
+            return
+
+        if symbol.is_constant:
+            self.report_error(
+                node,
+                f"Cannot reassign constant '{node.target.name}'.",
+            )
+            self.visit(node.value)
+            return
+
+        self.visit(node.value)
+        value_type = self.infer_type(node.value)
+
+        # Do not issue a second type error when the right-hand expression
+        # already produced a semantic error of its own.
+        if value_type is None:
+            return
+
+        if symbol.type_name is None:
+            self.report_error(
+                node,
+                f"Cannot determine the established type of variable '{node.target.name}'.",
+            )
+            return
+
+        # Reassignment preserves the variable's established type exactly.
+        # For example, 30 is Int, while "30" is String.
+        if value_type != symbol.type_name:
+            self.report_error(
+                node,
+                (
+                    f"Type mismatch: variable '{node.target.name}' "
+                    f"has type {symbol.type_name}, "
+                    f"but received {value_type}."
+                ),
             )
 
     # IDENTIFIERS

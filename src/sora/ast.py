@@ -81,3 +81,9 @@ class ExpressionStatement(Statement):
 @dataclass
 class ShowStatement(Statement):
     arguments: list[Expression]
+
+
+@dataclass
+class AssignmentStatement(Statement):
+    target: Identifier
+    value: Expression
