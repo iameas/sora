@@ -134,16 +134,65 @@ def _normalize_code_segment(segment: str) -> str:
 
     segment = type_pattern.sub(replace_type, segment)
 
-    # Replace multiword operator phrases before their shorter components.
-    for phrase, symbol in sorted(
-        OPERATOR_ALIASES.items(), key=lambda item: len(item[0]), reverse=True
-    ):
-        segment = re.sub(
-            rf"(?<![A-Za-z0-9_]){re.escape(phrase)}(?![A-Za-z0-9_])",
-            symbol,
-            segment,
-            flags=re.IGNORECASE,
+    # Replace operator phrases only when they occur between
+    # valid expression operands. This protects variable names
+    # such as "plus", "minus", and "times".
+
+    operator_replacements: list[tuple[int, int, str]] = []
+
+    operator_pattern = re.compile(
+        "|".join(
+            re.escape(phrase)
+            for phrase in sorted(
+                OPERATOR_ALIASES,
+                key=len,
+                reverse=True,
+            )
+        ),
+        flags=re.IGNORECASE,
+    )
+
+    reserved_words = {
+        "let", "const", "show", "if", "else",
+        "for", "while", "return", "and", "or", "not",
+    }
+
+    for match in operator_pattern.finditer(segment):
+        before = segment[:match.start()]
+        after = segment[match.end():]
+
+        left_match = re.search(
+            r"([A-Za-z_][A-Za-z0-9_]*|\d+(?:\.\d+)?|\))\s*$",
+            before,
         )
+
+        right_match = re.match(
+            r"\s*([A-Za-z_][A-Za-z0-9_]*|\d+(?:\.\d+)?|\()",
+            after,
+        )
+
+        if not left_match or not right_match:
+            continue
+
+        left_operand = left_match.group(1).casefold()
+
+        if left_operand in reserved_words:
+            continue
+
+        phrase = match.group(0).casefold()
+        symbol = OPERATOR_ALIASES[phrase]
+
+        operator_replacements.append(
+            (match.start(), match.end(), symbol)
+        )
+
+    for start, end, replacement in reversed(operator_replacements):
+        segment = (
+            segment[:start]
+            + replacement
+            + segment[end:]
+        )
+
 
     # Convert number-word phrases only in explicit numeric contexts.
     # Words are tokenized individually so a phrase such as "twenty five"

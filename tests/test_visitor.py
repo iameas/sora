@@ -10,7 +10,7 @@ from sora.ast import (
     VariableDeclaration,
 )
 from sora.lexer import Lexer
-from sora.parser_2 import Parser
+from sora.parser import Parser
 from sora.visitor import ASTVisitor
 
 

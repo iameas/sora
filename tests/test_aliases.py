@@ -137,3 +137,36 @@ def test_non_string_source_is_rejected():
         assert False, "Expected TypeError"
     except TypeError as error:
         assert "source must be a string" in str(error)
+
+
+def test_does_not_change_variable_names_that_match_operator_aliases():
+    source = (
+        "let plus = 10\n"
+        "let minus = 20\n"
+        "let times = 30"
+    )
+
+    assert normalize_source(source) == source
+
+
+def test_does_not_change_identifiers_containing_operator_words():
+    source = (
+        "let plus_value = 10\n"
+        "let times_count = 20"
+    )
+
+    assert normalize_source(source) == source
+
+
+def test_still_normalizes_operators_between_numbers():
+    source = (
+        "let total = 10 plus 5\n"
+        "let result = 20 times 3"
+    )
+
+    expected = (
+        "let total = 10 + 5\n"
+        "let result = 20 * 3"
+    )
+
+    assert normalize_source(source) == expected
