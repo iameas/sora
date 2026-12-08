@@ -17,6 +17,7 @@ from sora.ast import (
 from sora.lexer import TokenType
 from sora.symbol_table import Symbol, SymbolTable
 from sora.type_checker import TypeChecker
+from sora.types import canonicalize_type_name
 from sora.visitor import ASTVisitor
 
 
@@ -287,8 +288,8 @@ class SemanticAnalyzer(ASTVisitor):
     # VARIABLE DECLARATIONS
 
     def visit_VariableDeclaration(
-        self,
-        node: VariableDeclaration,
+    self,
+    node: VariableDeclaration,
     ) -> None:
 
         errors_before_initializer = len(self.errors)
@@ -301,7 +302,9 @@ class SemanticAnalyzer(ASTVisitor):
 
         if declared_type is not None:
 
-            if not self.type_checker.is_valid_type(declared_type):
+            canonical_type = canonicalize_type_name(declared_type)
+
+            if canonical_type is None:
                 self.report_error(
                     node,
                     f"Unknown type '{declared_type}'.",
@@ -310,12 +313,12 @@ class SemanticAnalyzer(ASTVisitor):
                 variable_type = None
 
             else:
-                variable_type = declared_type
+                variable_type = canonical_type
 
                 if (
                     initializer_type is not None
                     and not self.type_checker.can_assign(
-                        declared_type,
+                        canonical_type,
                         initializer_type,
                     )
                 ):
@@ -323,7 +326,7 @@ class SemanticAnalyzer(ASTVisitor):
                         node,
                         (
                             f"Type mismatch: variable '{node.name}' "
-                            f"expects {declared_type}, "
+                            f"expects {canonical_type}, "
                             f"but received {initializer_type}."
                         ),
                     )
@@ -351,7 +354,7 @@ class SemanticAnalyzer(ASTVisitor):
                 node,
                 f"Variable '{node.name}' is already declared.",
             )
-
+    
     # VARIABLE REASSIGNMENT
 
     def visit_AssignmentStatement(
@@ -360,6 +363,7 @@ class SemanticAnalyzer(ASTVisitor):
     ) -> None:
         # Resolve the existing variable without visiting the target first;
         # this prevents duplicate undefined-variable diagnostics.
+        
         symbol = self.symbols.lookup(node.target.name)
 
         if symbol is None:
