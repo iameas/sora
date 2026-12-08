@@ -168,3 +168,85 @@ def test_valid_range_expression():
 
     assert errors == []
     assert analyzer.symbols.lookup("numbers").type_name == "Range"
+
+# VARIABLE REASSIGNMENT
+
+def test_valid_integer_reassignment():
+    analyzer, errors = analyze_source(
+        "let age = 25\n"
+        "age = 30"
+    )
+
+    assert errors == []
+    assert analyzer.symbols.lookup("age").type_name == "Int"
+
+
+def test_invalid_integer_to_string_reassignment():
+    analyzer, errors = analyze_source(
+        'let age = 25\n'
+        'age = "30"'
+    )
+
+    assert len(errors) == 1
+    assert "expects" not in errors[0].message
+    assert "has type Int" in errors[0].message
+    assert "received String" in errors[0].message
+
+
+def test_valid_string_reassignment():
+    analyzer, errors = analyze_source(
+        'let age = "25"\n'
+        'age = "30"'
+    )
+
+    assert errors == []
+    assert analyzer.symbols.lookup("age").type_name == "String"
+
+
+def test_invalid_string_to_integer_reassignment():
+    analyzer, errors = analyze_source(
+        'let age = "25"\n'
+        'age = 30'
+    )
+
+    assert len(errors) == 1
+    assert "has type String" in errors[0].message
+    assert "received Int" in errors[0].message
+
+
+def test_constant_cannot_be_reassigned():
+    analyzer, errors = analyze_source(
+        "const age = 25\n"
+        "age = 30"
+    )
+
+    assert len(errors) == 1
+    assert "Cannot reassign constant 'age'" in errors[0].message
+
+
+def test_undefined_variable_cannot_be_reassigned():
+    analyzer, errors = analyze_source("age = 30")
+
+    assert len(errors) == 1
+    assert "Undefined variable 'age'" in errors[0].message
+
+
+def test_integer_cannot_be_reassigned_float():
+    analyzer, errors = analyze_source(
+        "let age = 25\n"
+        "age = 25.5"
+    )
+
+    assert len(errors) == 1
+    assert "has type Int" in errors[0].message
+    assert "received Float64" in errors[0].message
+
+
+def test_reassignment_does_not_change_variable_type():
+    analyzer, errors = analyze_source(
+        "let age = 25\n"
+        "age = 30"
+    )
+
+    assert errors == []
+    assert analyzer.symbols.lookup("age").type_name == "Int"
