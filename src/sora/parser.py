@@ -72,6 +72,8 @@ class Parser:
 
         return self.statement()
 
+    
+    
     def variable_declaration(
         self,
         is_constant: bool,
@@ -86,26 +88,31 @@ class Parser:
             return None
 
         declared_type = None
+        initializer = None
 
+        type_tokens = {
+            TokenType.IDENTIFIER,
+            TokenType.INT,
+            TokenType.INT8,
+            TokenType.INT16,
+            TokenType.INT32,
+            TokenType.INT64,
+            TokenType.UINT,
+            TokenType.FLOAT32,
+            TokenType.FLOAT64,
+            TokenType.STRING_TYPE,
+            TokenType.CHAR,
+            TokenType.BOOL,
+            TokenType.VOID,
+            TokenType.BYTE,
+        }
+
+        # Form 1: let age: Int = 25
         if self.match(TokenType.COLON):
+
             type_token = self.advance()
 
-            if type_token.type not in {
-                TokenType.IDENTIFIER,
-                TokenType.INT,
-                TokenType.INT8,
-                TokenType.INT16,
-                TokenType.INT32,
-                TokenType.INT64,
-                TokenType.UINT,
-                TokenType.FLOAT32,
-                TokenType.FLOAT64,
-                TokenType.STRING_TYPE,
-                TokenType.CHAR,
-                TokenType.BOOL,
-                TokenType.VOID,
-                TokenType.BYTE,
-            }:
+            if type_token.type not in type_tokens:
                 self.error_at(
                     type_token,
                     "Expected a valid type name.",
@@ -114,10 +121,36 @@ class Parser:
 
             declared_type = type_token.lexeme
 
-        initializer = None
+            if self.consume(
+                TokenType.ASSIGN,
+                "Expected '=' after the declared type.",
+            ) is None:
+                return None
 
-        if self.match(TokenType.ASSIGN):
             initializer = self.expression()
+
+        # Form 2: let age = Int: 25
+        elif self.match(TokenType.ASSIGN):
+
+            if (
+                self.peek().type in type_tokens
+                and self.peek_next().type == TokenType.COLON
+            ):
+                type_token = self.advance()
+                self.advance()  # Consume the colon.
+
+                declared_type = type_token.lexeme
+                initializer = self.expression()
+
+            else:
+                initializer = self.expression()
+
+        else:
+            self.error_at(
+                self.peek(),
+                "Expected ':' or '=' after the variable name.",
+            )
+            return None
 
         if initializer is None:
             self.error_at(

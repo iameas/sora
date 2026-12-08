@@ -95,3 +95,60 @@ def test_compile_reports_lexer_errors():
     assert not result.success
     assert result.lexer_errors
     assert result.program is None
+
+
+def test_compile_type_first_declaration():
+    result = compile_source(
+        "let age = Int: 25\n"
+        "show(age)"
+    )
+
+    assert result.success
+    assert result.program is not None
+
+    declaration = result.program.statements[0]
+
+    assert isinstance(declaration, VariableDeclaration)
+    assert declaration.name == "age"
+    assert declaration.declared_type == "Int"
+    assert declaration.initializer.value == 25
+
+
+def test_compile_type_first_declaration_with_aliases():
+    result = compile_source(
+        "let age = Integer: twenty five\n"
+        "show(age)"
+    )
+
+    assert result.success
+    assert result.program is not None
+
+    declaration = result.program.statements[0]
+
+    assert isinstance(declaration, VariableDeclaration)
+    assert declaration.declared_type == "Int"
+    assert declaration.initializer.value == 25
+
+
+def test_type_first_declaration_reports_type_mismatch():
+    result = compile_source(
+        'let age = Integer: "twenty five"'
+    )
+
+    assert not result.success
+    assert len(result.semantic_errors) == 1
+    assert "Type mismatch" in result.semantic_errors[0].message
+
+
+def test_type_first_constant_declaration():
+    result = compile_source(
+        "const age = Integer: twenty five"
+    )
+
+    assert result.success
+    assert result.program is not None
+
+    declaration = result.program.statements[0]
+
+    assert declaration.is_constant is True
+    assert declaration.declared_type == "Int"

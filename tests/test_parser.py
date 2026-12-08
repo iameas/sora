@@ -335,3 +335,5 @@ def test_assignment_statement_source_location():
     assert assignment.location is not None
     assert assignment.location.line == 2
     assert assignment.location.column == 1
+
+
