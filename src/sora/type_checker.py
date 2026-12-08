@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from sora.types import (
+    canonicalize_type_name,
     get_builtin_type,
     is_numeric_type,
     is_float_type,
@@ -10,11 +11,14 @@ from sora.types import (
 
 
 class TypeChecker:
-    """Handles type compatibility and conversion rules in Sora."""
+    # Handles type compatibility and conversion rules in Sora.
 
     @staticmethod
     def is_same_type(left: str, right: str) -> bool:
-        return left == right
+        left = canonicalize_type_name(left)
+        right = canonicalize_type_name(right)
+
+        return left is not None and left == right
 
     @staticmethod
     def is_valid_type(type_name: str) -> bool:
@@ -25,6 +29,12 @@ class TypeChecker:
         target_type: str,
         source_type: str,
     ) -> bool:
+        target_type = canonicalize_type_name(target_type)
+        source_type = canonicalize_type_name(source_type)
+
+        if target_type is None or source_type is None:
+            return False
+
         if target_type == source_type:
             return True
 
@@ -38,14 +48,14 @@ class TypeChecker:
         source_type: str,
         target_type: str,
     ) -> bool:
+        source_type = canonicalize_type_name(source_type)
+        target_type = canonicalize_type_name(target_type)
+
+        if source_type is None or target_type is None:
+            return False
+
         if source_type == target_type:
             return True
-
-        if (
-            not TypeChecker.is_valid_type(source_type)
-            or not TypeChecker.is_valid_type(target_type)
-        ):
-            return False
 
         if (
             is_numeric_type(source_type)
@@ -64,6 +74,12 @@ class TypeChecker:
         left_type: str,
         right_type: str,
     ) -> str | None:
+        left_type = canonicalize_type_name(left_type)
+        right_type = canonicalize_type_name(right_type)
+
+        if left_type is None or right_type is None:
+            return None
+
         if not (
             is_numeric_type(left_type)
             and is_numeric_type(right_type)
@@ -87,9 +103,11 @@ class TypeChecker:
 
     @staticmethod
     def supports_ordering(type_name: str) -> bool:
-        return (
-            is_numeric_type(type_name)
-            or type_name in {"String", "Char"}
+        sora_type = get_builtin_type(type_name)
+
+        return sora_type is not None and (
+            sora_type.is_numeric
+            or sora_type.name in {"String", "Char"}
         )
 
     @staticmethod
@@ -98,7 +116,7 @@ class TypeChecker:
 
     @staticmethod
     def supports_logical_operations(type_name: str) -> bool:
-        return type_name == "Bool"
+        return canonicalize_type_name(type_name) == "Bool"
 
     @staticmethod
     def is_integer(type_name: str) -> bool:

@@ -99,3 +99,35 @@ def test_builtin_type_is_immutable():
         assert False, "SoraType should be immutable"
     except AttributeError:
         pass
+
+
+def test_type_aliases_resolve_to_canonical_types():
+    assert get_builtin_type("Integer").name == "Int"
+    assert get_builtin_type("Float").name == "Float64"
+    assert get_builtin_type("Boolean").name == "Bool"
+    assert get_builtin_type("Text").name == "String"
+    assert get_builtin_type("Character").name == "Char"
+
+
+def test_type_aliases_are_recognized_as_builtin_types():
+    assert is_builtin_type("Integer")
+    assert is_builtin_type("Float")
+    assert is_builtin_type("Boolean")
+    assert is_builtin_type("Text")
+    assert is_builtin_type("Character")
+
+
+def test_type_aliases_are_case_insensitive():
+    assert get_builtin_type("integer").name == "Int"
+    assert get_builtin_type("FLOAT").name == "Float64"
+    assert get_builtin_type("Boolean").name == "Bool"
+
+
+def test_unknown_alias_is_rejected():
+    assert get_builtin_type("UnknownType") is None
+    assert not is_builtin_type("UnknownType")
+
+
+def test_builtin_registry_keeps_canonical_names():
+    assert "Int" in BUILTIN_TYPES
+    assert "Integer" not in BUILTIN_TYPES

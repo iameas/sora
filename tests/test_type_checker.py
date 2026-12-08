@@ -76,3 +76,42 @@ def test_integer_and_float_detection():
     assert TypeChecker.is_float("Float32")
     assert TypeChecker.is_float("Float64")
     assert not TypeChecker.is_float("Int")
+
+
+def test_type_checker_recognizes_aliases():
+    assert TypeChecker.is_valid_type("Integer")
+    assert TypeChecker.is_valid_type("Float")
+    assert TypeChecker.is_valid_type("Boolean")
+    assert TypeChecker.is_valid_type("Text")
+    assert TypeChecker.is_valid_type("Character")
+
+
+def test_aliases_represent_the_same_type():
+    assert TypeChecker.is_same_type("Integer", "Int")
+    assert TypeChecker.is_same_type("Float", "Float64")
+    assert TypeChecker.is_same_type("Boolean", "Bool")
+    assert TypeChecker.is_same_type("Text", "String")
+    assert TypeChecker.is_same_type("Character", "Char")
+
+
+def test_alias_type_assignment():
+    assert TypeChecker.can_assign("Integer", "Int")
+    assert TypeChecker.can_assign("Text", "String")
+    assert not TypeChecker.can_assign("Integer", "String")
+
+
+def test_alias_numeric_conversion():
+    assert TypeChecker.can_convert("Integer", "Float")
+    assert TypeChecker.can_convert("Float", "Integer")
+
+
+def test_alias_numeric_detection():
+    assert TypeChecker.is_numeric("Integer")
+    assert TypeChecker.is_numeric("Float")
+    assert TypeChecker.is_integer("Integer")
+    assert TypeChecker.is_float("Float")
+
+
+def test_alias_logical_operations():
+    assert TypeChecker.supports_logical_operations("Boolean")
+    assert not TypeChecker.supports_logical_operations("Integer")
